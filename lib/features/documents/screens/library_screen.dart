@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:knowledge_vault_app/features/documents/models/document_item.dart';
+import 'package:knowledge_vault_app/features/documents/services/vault_api_service.dart';
 import 'package:knowledge_vault_app/features/documents/widgets/document_card.dart';
 import 'package:knowledge_vault_app/features/documents/widgets/empty_state_preview.dart';
 import 'package:knowledge_vault_app/features/documents/widgets/filter_chips_bar.dart';
@@ -10,11 +11,13 @@ import 'package:knowledge_vault_app/shared/routes/routes.dart';
 class LibraryScreen extends StatefulWidget {
   final ValueChanged<int>? onNavTap;
   final int currentNavIndex;
+  final VaultApiService? apiService;
 
   const LibraryScreen({
     super.key,
     this.onNavTap,
     this.currentNavIndex = 1,
+    this.apiService,
   });
 
   @override
@@ -29,10 +32,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _sortOption = 'Date (Recent)';
 
+  late final VaultApiService _apiService =
+      widget.apiService ?? VaultApiService();
+
   @override
   void initState() {
     super.initState();
     _documents = List.from(DocumentItem.initialDocuments);
+    _loadDocuments();
+  }
+
+  Future<void> _loadDocuments() async {
+    try {
+      final docs = await _apiService.fetchDocuments();
+      if (!mounted) return;
+      setState(() {
+        _documents = docs;
+      });
+    } catch (_) {
+      // Keep initial/cached documents if backend is unreachable.
+    }
   }
 
   @override
@@ -100,12 +119,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  void _deleteDocument(DocumentItem doc) {
+  Future<void> _deleteDocument(DocumentItem doc) async {
     final index = _documents.indexOf(doc);
     setState(() {
       _documents.remove(doc);
     });
 
+    try {
+      await _apiService.deleteDocument(doc.id);
+    } catch (_) {
+      // Allow local/offline deletion UX to continue cleanly.
+    }
+
+    if (!mounted) return;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

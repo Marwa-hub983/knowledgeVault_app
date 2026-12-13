@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:knowledge_vault_app/features/auth/domain/services/auth_services.dart';
 import 'package:knowledge_vault_app/features/auth/domain/services/auth_session_service.dart';
+import 'package:knowledge_vault_app/features/documents/models/document_item.dart';
+import 'package:knowledge_vault_app/features/documents/models/vault_dashboard_data.dart';
 import 'package:knowledge_vault_app/features/documents/screens/library_screen.dart';
+import 'package:knowledge_vault_app/features/documents/services/vault_api_service.dart';
 import 'package:knowledge_vault_app/features/search&chat/screens/ask_ai_screen.dart';
 import 'package:knowledge_vault_app/shared/constants/font_palette.dart';
 import 'package:knowledge_vault_app/shared/routes/routes.dart';
@@ -10,11 +13,13 @@ import 'package:knowledge_vault_app/shared/routes/routes.dart';
 class HomeScreen extends StatefulWidget {
   final String? userName;
   final Future<void> Function()? onLogout;
+  final VaultApiService? apiService;
 
   const HomeScreen({
     super.key,
     this.userName,
     this.onLogout,
+    this.apiService,
   });
 
   @override
@@ -28,13 +33,10 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _prefilledAiQuery;
   String _displayName = 'Marwa';
   String? _userEmail;
+  VaultDashboardData _dashboard = VaultDashboardData.initialFallback();
 
-  final List<String> _suggestedQuestions = [
-    '"What were the key takeaways from Q3..."',
-    '"Summarize engineering architecture..."',
-    '"List action items from team sync"',
-    '"Compare indexing latency across..."',
-  ];
+  late final VaultApiService _apiService =
+      widget.apiService ?? VaultApiService();
 
   @override
   void initState() {
@@ -43,6 +45,19 @@ class _HomeScreenState extends State<HomeScreen> {
       _displayName = widget.userName!.trim();
     }
     _loadUserData();
+    _loadDashboard();
+  }
+
+  Future<void> _loadDashboard() async {
+    try {
+      final data = await _apiService.fetchDashboard();
+      if (!mounted) return;
+      setState(() {
+        _dashboard = data;
+      });
+    } catch (_) {
+      // Keep fallback/cached data if backend is unreachable.
+    }
   }
 
   Future<void> _loadUserData() async {
@@ -132,6 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_currentNavIndex == 1) {
       return LibraryScreen(
         currentNavIndex: _currentNavIndex,
+        apiService: widget.apiService,
         onNavTap: (index) {
           setState(() {
             _currentNavIndex = index;
@@ -164,8 +180,12 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           SafeArea(
             bottom: false,
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
+            child: RefreshIndicator(
+              onRefresh: _loadDashboard,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
               padding: const EdgeInsets.only(
                 left: 18,
                 right: 18,
@@ -211,6 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 20),
                 ],
               ),
+            ),
             ),
           ),
 
@@ -313,7 +334,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     Text(
-                      '24 items synced',
+                      '${_dashboard.totalDocuments} items synced',
                       style: FontPalette.hW600S12.copyWith(
                         color: const Color(0xFF4F46E5),
                       ),
@@ -440,9 +461,9 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.description_outlined,
             iconColor: const Color(0xFF6366F1),
             iconBgColor: const Color(0xFFEEF2FF),
-            topRightText: '+3',
+            topRightText: '+${_dashboard.recentDelta}',
             topRightColor: const Color(0xFF0D9488),
-            statValue: '24',
+            statValue: '${_dashboard.totalDocuments}',
             label: 'Documents',
           ),
         ),
@@ -456,7 +477,7 @@ class _HomeScreenState extends State<HomeScreen> {
             iconBgColor: const Color(0xFFCCFBF1),
             topRightText: 'Tidy',
             topRightColor: const Color(0xFF475569),
-            statValue: '6',
+            statValue: '${_dashboard.totalFolders}',
             label: 'Folders',
           ),
         ),
@@ -468,10 +489,10 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.cloud_outlined,
             iconColor: const Color(0xFF475569),
             iconBgColor: const Color(0xFFF1F5F9),
-            topRightText: '0.6%',
+            topRightText: _dashboard.storagePercentLabel,
             topRightColor: const Color(0xFF475569),
-            statValue: '120MB',
-            label: 'of 20 GB',
+            statValue: _dashboard.storageUsedLabel,
+            label: _dashboard.storageLimitLabel,
           ),
         ),
       ],
@@ -600,7 +621,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '2 documents processing',
+                        '${_dashboard.processingCount} documents processing',
                         style: FontPalette.hW600S13.copyWith(
                           color: const Color(0xFF0F172A),
                         ),
@@ -647,7 +668,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Extracting text & generating vector emb...',
+            _dashboard.processingSubtitle,
             style: FontPalette.hW400S12.copyWith(
               color: const Color(0xFF64748B),
             ),
@@ -655,11 +676,11 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: const LinearProgressIndicator(
-              value: 0.65,
+            child: LinearProgressIndicator(
+              value: _dashboard.processingProgress,
               minHeight: 5,
-              backgroundColor: Color(0xFFE2E8F0),
-              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0D9488)),
+              backgroundColor: const Color(0xFFE2E8F0),
+              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF0D9488)),
             ),
           ),
           const SizedBox(height: 6),
@@ -673,7 +694,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               Text(
-                '65% complete',
+                '${(_dashboard.processingProgress * 100).round()}% complete',
                 style: FontPalette.hW500S11.copyWith(
                   color: const Color(0xFF64748B),
                 ),
@@ -732,39 +753,45 @@ class _HomeScreenState extends State<HomeScreen> {
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           child: Row(
-            children: [
-              // PDF Document Card
-              _buildDocumentCard(
-                fileType: 'PDF',
-                title: 'Q3 Financial Summary.pdf',
-                subtitle: 'Today, 9:42 AM',
-                iconColor: const Color(0xFFEF4444),
-                iconBgColor: const Color(0xFFFEE2E2),
-                icon: Icons.picture_as_pdf_outlined,
-              ),
-              const SizedBox(width: 12),
-
-              // DOC Document Card
-              _buildDocumentCard(
-                fileType: 'DOC',
-                title: 'Engineering Architecture.docx',
-                subtitle: 'Yesterday',
-                iconColor: const Color(0xFF3B82F6),
-                iconBgColor: const Color(0xFFDBEAFE),
-                icon: Icons.article_outlined,
-              ),
-              const SizedBox(width: 12),
-
-              // Additional Document Card
-              _buildDocumentCard(
-                fileType: 'PDF',
-                title: 'Product Roadmap 2026.pdf',
-                subtitle: '2 days ago',
-                iconColor: const Color(0xFFEF4444),
-                iconBgColor: const Color(0xFFFEE2E2),
-                icon: Icons.picture_as_pdf_outlined,
-              ),
-            ],
+            children: _dashboard.recentDocuments.map((doc) {
+              final (fileType, iconColor, iconBgColor, icon) = switch (doc.type) {
+                DocumentType.pdf => (
+                    'PDF',
+                    const Color(0xFFEF4444),
+                    const Color(0xFFFEE2E2),
+                    Icons.picture_as_pdf_outlined,
+                  ),
+                DocumentType.docx => (
+                    'DOC',
+                    const Color(0xFF3B82F6),
+                    const Color(0xFFDBEAFE),
+                    Icons.article_outlined,
+                  ),
+                DocumentType.txt => (
+                    'TXT',
+                    const Color(0xFF475569),
+                    const Color(0xFFF1F5F9),
+                    Icons.description_outlined,
+                  ),
+                DocumentType.link => (
+                    'LINK',
+                    const Color(0xFF0D9488),
+                    const Color(0xFFCCFBF1),
+                    Icons.link_rounded,
+                  ),
+              };
+              return Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: _buildDocumentCard(
+                  fileType: fileType,
+                  title: doc.title,
+                  subtitle: doc.dateDisplay,
+                  iconColor: iconColor,
+                  iconBgColor: iconBgColor,
+                  icon: icon,
+                ),
+              );
+            }).toList(),
           ),
         ),
       ],
@@ -890,7 +917,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 10),
         Column(
-          children: _suggestedQuestions.map((question) {
+          children: _dashboard.suggestedQuestions.map((question) {
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
