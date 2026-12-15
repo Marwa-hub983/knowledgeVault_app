@@ -35,17 +35,17 @@ class RouteGenerator {
           path: register,
           builder: (context, state) => const RegisterScreen(),
         ),
-        GoRoute(
-          path: home,
-          builder: (context, state) {
-            final userName = state.extra is String ? state.extra as String : null;
-            return HomeScreen(userName: userName);
-          },
-        ),
-        GoRoute(
-          path: library,
-          builder: (context, state) => const LibraryScreen(),
-        ),
+        // GoRoute(
+        //   path: home,
+        //   builder: (context, state) {
+        //     final userName = state.extra is String ? state.extra as String : null;
+        //     return HomeScreen(userName: userName);
+        //   },
+        // ),
+        // GoRoute(
+        //   path: library,
+        //   builder: (context, state) => const LibraryScreen(),
+        // ),
         GoRoute(
           path: askAi,
           builder: (context, state) {

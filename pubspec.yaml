@@ -39,11 +39,21 @@ dependencies:
   firebase_core: ^5.1.0
   firebase_auth: ^7.0.1
   google_sign_in: ^7.0.0
-  http: ^1.6.0
+  http: ^1.7.0
+  dio: ^5.7.0
+  dio_smart_retry: ^6.0.0
+  build_runner: ^2.16.2
+  freezed_annotation: ^3.0.0
+  json_annotation: ^4.9.0
+  freezed: ^4.0.3
+  json_serializable: ^6.9.5
+  get_it: ^9.3.0
+  injectable: ^3.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  injectable_generator: ^3.0.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
