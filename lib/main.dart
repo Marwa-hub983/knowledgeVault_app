@@ -1,9 +1,12 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:knowledge_vault_app/features/auth/domain/services/auth_services.dart';
 import 'package:knowledge_vault_app/features/auth/domain/services/auth_session_service.dart';
 import 'package:knowledge_vault_app/features/auth/domain/services/onboarding_service.dart';
+import 'package:knowledge_vault_app/features/documents/bloc/documents_bloc.dart';
 import 'package:knowledge_vault_app/firebase_options.dart';
+import 'package:knowledge_vault_app/shared/dependencyInjection/injectable.dart';
 import 'my_app.dart';
 
 Future<void> main() async {
@@ -11,6 +14,7 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  configureDependencies();
 
   const sessionService = AuthSessionService();
   const authService = AuthService(sessionService: sessionService);
@@ -30,9 +34,14 @@ Future<void> main() async {
   }
 
   runApp(
-    MyApp(
-      showOnboarding: showOnboarding,
-      isLoggedIn: isLoggedIn,
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context)=> getIt<DocumentsBloc>())
+      ],
+      child: MyApp(
+        showOnboarding: showOnboarding,
+        isLoggedIn: isLoggedIn,
+      ),
     ),
   );
 }

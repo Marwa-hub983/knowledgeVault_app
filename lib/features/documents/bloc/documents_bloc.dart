@@ -18,9 +18,28 @@ class DocumentsBloc extends Bloc<DocumentsEvent, DocumentsState> {
     try {
       emit(state.copyWith(isDocuments: ApiFetchStatus.loading));
       final res = await _documentRepositories.getDocuments();
-      emit(state.copyWith(isDocuments: ApiFetchStatus.success,documents: res.data));
+      if (res.isSuccess) {
+        emit(
+          state.copyWith(
+            isDocuments: ApiFetchStatus.success,
+            documents: res.data ?? const [],
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            isDocuments: ApiFetchStatus.failed,
+            errorMessage: res.error ?? 'Failed to load documents',
+          ),
+        );
+      }
     } catch (e) {
-      emit(state.copyWith(isDocuments: ApiFetchStatus.failed));
+      emit(
+        state.copyWith(
+          isDocuments: ApiFetchStatus.failed,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 }

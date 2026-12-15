@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:knowledge_vault_app/features/auth/screens/login_screen.dart';
 import 'package:knowledge_vault_app/features/auth/screens/onBoarding_screen.dart';
 import 'package:knowledge_vault_app/features/auth/screens/register_screen.dart';
-import 'package:knowledge_vault_app/features/documents/screens/library_screen.dart';
+import 'package:knowledge_vault_app/features/documents/screens/add_document_screen.dart';
 import 'package:knowledge_vault_app/features/main/screens/home_screen.dart';
 import 'package:knowledge_vault_app/features/search&chat/screens/ask_ai_screen.dart';
 import 'package:knowledge_vault_app/shared/routes/routes.dart';
@@ -35,13 +35,13 @@ class RouteGenerator {
           path: register,
           builder: (context, state) => const RegisterScreen(),
         ),
-        // GoRoute(
-        //   path: home,
-        //   builder: (context, state) {
-        //     final userName = state.extra is String ? state.extra as String : null;
-        //     return HomeScreen(userName: userName);
-        //   },
-        // ),
+        GoRoute(
+          path: home,
+          builder: (context, state) {
+            final userName = state.extra is String ? state.extra as String : null;
+            return HomeScreen(userName: userName);
+          },
+        ),
         // GoRoute(
         //   path: library,
         //   builder: (context, state) => const LibraryScreen(),
@@ -52,6 +52,10 @@ class RouteGenerator {
             final query = state.extra is String ? state.extra as String : null;
             return AskAiScreen(initialQuery: query);
           },
+        ),
+        GoRoute(
+          path: addDocument,
+          builder: (context, state) => const AddDocumentScreen(),
         ),
       ],
     );
