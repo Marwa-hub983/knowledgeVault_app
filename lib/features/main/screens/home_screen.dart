@@ -6,7 +6,7 @@ import 'package:knowledge_vault_app/features/auth/domain/services/auth_session_s
 import 'package:knowledge_vault_app/features/documents/bloc/documents_bloc.dart';
 import 'package:knowledge_vault_app/features/documents/bloc/documents_event.dart';
 import 'package:knowledge_vault_app/features/documents/bloc/documents_state.dart';
-import 'package:knowledge_vault_app/features/documents/domain/models/document_response.dart';
+import 'package:knowledge_vault_app/features/documents/domain/models/get_document/document_response.dart';
 import 'package:knowledge_vault_app/features/documents/screens/add_document_screen.dart';
 // import 'package:knowledge_vault_app/features/documents/screens/library_screen.dart';
 import 'package:knowledge_vault_app/features/search&chat/screens/ask_ai_screen.dart';
