@@ -14,4 +14,6 @@ abstract class DocumentRepositories {
   });
 
   Future<ResponseResult<String>> getDocumentStatus(String id);
+
+  Future<ResponseResult<bool>> deleteDocument(String id);
 }

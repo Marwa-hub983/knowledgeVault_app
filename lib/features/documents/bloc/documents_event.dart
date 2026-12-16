@@ -26,3 +26,12 @@ class UploadDocumentEvent extends DocumentsEvent {
 }
 
 class ResetUploadStateEvent extends DocumentsEvent {}
+
+class DeleteDocumentEvent extends DocumentsEvent {
+  final String id;
+
+  DeleteDocumentEvent(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}

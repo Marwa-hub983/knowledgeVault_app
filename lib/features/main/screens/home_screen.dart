@@ -8,7 +8,7 @@ import 'package:knowledge_vault_app/features/documents/bloc/documents_event.dart
 import 'package:knowledge_vault_app/features/documents/bloc/documents_state.dart';
 import 'package:knowledge_vault_app/features/documents/domain/models/get_document/document_response.dart';
 import 'package:knowledge_vault_app/features/documents/screens/add_document_screen.dart';
-// import 'package:knowledge_vault_app/features/documents/screens/library_screen.dart';
+import 'package:knowledge_vault_app/features/documents/screens/library_screen.dart';
 import 'package:knowledge_vault_app/features/search&chat/screens/ask_ai_screen.dart';
 import 'package:knowledge_vault_app/shared/app/enums/api_fetch_status.dart';
 import 'package:knowledge_vault_app/shared/constants/font_palette.dart';
@@ -162,16 +162,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // if (_currentNavIndex == 1) {
-    //   return LibraryScreen(
-    //     currentNavIndex: _currentNavIndex,
-    //     onNavTap: (index) {
-    //       setState(() {
-    //         _currentNavIndex = index;
-    //       });
-    //     },
-    //   );
-    // }
+    if (_currentNavIndex == 1) {
+      return LibraryScreen(
+        currentNavIndex: _currentNavIndex,
+        onNavTap: (index) {
+          setState(() {
+            _currentNavIndex = index;
+          });
+        },
+      );
+    }
 
     if (_currentNavIndex == 2) {
       final initialQuery = _prefilledAiQuery;

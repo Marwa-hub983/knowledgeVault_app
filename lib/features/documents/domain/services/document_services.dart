@@ -154,4 +154,19 @@ class DocumentServices implements DocumentRepositories {
       return ResponseResult.failure(message: e.toString());
     }
   }
+
+  @override
+  Future<ResponseResult<bool>> deleteDocument(String id) async {
+    try {
+      await _networkProvider.delete(ApiEndpoints.documentById(id));
+      return ResponseResult.success(true);
+    } on ApiException catch (e) {
+      return ResponseResult.failure(
+        message: e.message,
+        code: e.statusCode,
+      );
+    } catch (e) {
+      return ResponseResult.failure(message: e.toString());
+    }
+  }
 }

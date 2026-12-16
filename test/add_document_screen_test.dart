@@ -58,6 +58,10 @@ class _FakeUploadRepository implements DocumentRepositories {
     polledStatus = true;
     return ResponseResult.success('ready');
   }
+
+  @override
+  Future<ResponseResult<bool>> deleteDocument(String id) async =>
+      ResponseResult.success(true);
 }
 
 void main() {
@@ -86,7 +90,7 @@ void main() {
             ),
           ),
         ),
-      );
+      ));
 
       expect(find.text('Add Document'), findsOneWidget);
       expect(find.text('Tap to select a file'), findsOneWidget);

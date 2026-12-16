@@ -16,6 +16,7 @@ class DocumentsBloc extends Bloc<DocumentsEvent, DocumentsState> {
     on<FetchDocumentsEvent>(_fetchDocument);
     on<UploadDocumentEvent>(_uploadDocument);
     on<ResetUploadStateEvent>(_resetUploadState);
+    on<DeleteDocumentEvent>(_deleteDocument);
   }
 
   DocumentsBloc.withPollInterval(
@@ -25,6 +26,7 @@ class DocumentsBloc extends Bloc<DocumentsEvent, DocumentsState> {
     on<FetchDocumentsEvent>(_fetchDocument);
     on<UploadDocumentEvent>(_uploadDocument);
     on<ResetUploadStateEvent>(_resetUploadState);
+    on<DeleteDocumentEvent>(_deleteDocument);
   }
 
   Future<void> _fetchDocument(
@@ -197,5 +199,26 @@ class DocumentsBloc extends Bloc<DocumentsEvent, DocumentsState> {
         clearUploadError: true,
       ),
     );
+  }
+
+  Future<void> _deleteDocument(
+    DeleteDocumentEvent event,
+    Emitter<DocumentsState> emit,
+  ) async {
+    final currentDocs = state.documents ?? const [];
+    final updated =
+        currentDocs.where((doc) => '${doc.id}' != event.id).toList();
+    emit(state.copyWith(documents: updated));
+
+    final res = await _documentRepositories.deleteDocument(event.id);
+    if (!res.isSuccess) {
+      // Revert if delete failed on backend
+      emit(
+        state.copyWith(
+          documents: currentDocs,
+          errorMessage: res.error ?? 'Failed to delete document',
+        ),
+      );
+    }
   }
 }

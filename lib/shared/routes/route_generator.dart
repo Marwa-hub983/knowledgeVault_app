@@ -3,6 +3,7 @@ import 'package:knowledge_vault_app/features/auth/screens/login_screen.dart';
 import 'package:knowledge_vault_app/features/auth/screens/onBoarding_screen.dart';
 import 'package:knowledge_vault_app/features/auth/screens/register_screen.dart';
 import 'package:knowledge_vault_app/features/documents/screens/add_document_screen.dart';
+import 'package:knowledge_vault_app/features/documents/screens/library_screen.dart';
 import 'package:knowledge_vault_app/features/main/screens/home_screen.dart';
 import 'package:knowledge_vault_app/features/search&chat/screens/ask_ai_screen.dart';
 import 'package:knowledge_vault_app/shared/routes/routes.dart';
@@ -42,10 +43,10 @@ class RouteGenerator {
             return HomeScreen(userName: userName);
           },
         ),
-        // GoRoute(
-        //   path: library,
-        //   builder: (context, state) => const LibraryScreen(),
-        // ),
+        GoRoute(
+          path: library,
+          builder: (context, state) => const LibraryScreen(),
+        ),
         GoRoute(
           path: askAi,
           builder: (context, state) {

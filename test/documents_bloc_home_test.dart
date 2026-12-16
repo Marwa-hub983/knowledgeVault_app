@@ -26,12 +26,15 @@ class _FakeDocumentRepository implements DocumentRepositories {
     String? title,
     String? folder,
     void Function(int sent, int total)? onSendProgress,
-  }) async =>
-      ResponseResult.failure(message: 'Not used');
+  }) async => ResponseResult.failure(message: 'Not used');
 
   @override
   Future<ResponseResult<String>> getDocumentStatus(String id) async =>
       ResponseResult.success('ready');
+
+  @override
+  Future<ResponseResult<bool>> deleteDocument(String id) async =>
+      ResponseResult.success(true);
 }
 
 void main() {
@@ -130,6 +133,7 @@ void main() {
     final bloc = DocumentsBloc(
       _FakeDocumentRepository(ResponseResult.success(items)),
     );
+    addTearDown(bloc.close);
 
     await tester.pumpWidget(
       BlocProvider<DocumentsBloc>.value(
@@ -146,7 +150,5 @@ void main() {
     expect(find.text('1 documents processing'), findsOneWidget);
     expect(find.text('Backend API Spec.pdf'), findsOneWidget);
     expect(find.text('Architecture Notes.txt'), findsOneWidget);
-
-    await bloc.close();
   });
 }
